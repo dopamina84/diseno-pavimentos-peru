@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Diseño Estructural de Pavimentos — MTC-SGGP-2014 / CE.010 / DG-2018</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <h1>Automatización de Diseño Estructural de Pavimentos (Perú)</h1>
+      <div class="subtitle">MTC-MAN-SGGP-2014 · CE.010 Pavimentos Urbanos · MTC-DG-2018 — Base Normativa Auditada 100% Offline</div>
+    </div>
+    <div class="topbar-actions">
+      <button id="btnExportXlsx" class="btn btn-excel">Exportar Excel (.xlsx con fórmulas)</button>
+      <button id="btnPrintPdf" class="btn btn-print">Imprimir / Memoria PDF</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <!-- PANEL IZQUIERDO: ENTRADA MÍNIMA INTELIGENTE -->
+    <aside class="sidebar-inputs">
+      <div class="card">
+        <h2>1. Datos de Entrada (desde EE)</h2>
+
+        <div class="form-group">
+          <label for="inpProyecto">Nombre del Proyecto</label>
+          <input id="inpProyecto" type="text" value="Mejoramiento Vial — Tramo I" />
+        </div>
+
+        <div class="form-group">
+          <label for="selAmbito">Ámbito Normativo</label>
+          <select id="selAmbito">
+            <option value="CARRETERA">Carreteras (MTC-MAN-SGGP-2014 + DG-2018)</option>
+            <option value="URBANO">Pavimentos Urbanos (CE.010 + respaldo MTC)</option>
+          </select>
+        </div>
+
+        <label>Variante Estructural</label>
+        <div class="variant-tabs" id="variantTabs">
+          <button type="button" class="variant-tab active" data-variante="FLEXIBLE">Flexible</button>
+          <button type="button" class="variant-tab" data-variante="SEMIRRIGIDO">Semirrígido</button>
+          <button type="button" class="variant-tab" data-variante="ADOQUINADO">Adoquinado</button>
+          <button type="button" class="variant-tab" data-variante="RIGIDO">Rígido</button>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="inpEE">Ejes Equivalentes (EE 8.2 t)</label>
+            <input id="inpEE" type="number" min="1000" step="50000" value="3000000" />
+          </div>
+          <div class="form-group">
+            <label for="inpCBR">CBR Subrasante (%)</label>
+            <input id="inpCBR" type="number" min="0.5" max="100" step="0.5" value="8.0" />
+          </div>
+        </div>
+
+        <!-- Selector Carretera vs Urbano -->
+        <div id="grpCarretera">
+          <div class="form-row">
+            <div class="form-group">
+              <label for="selClaseCarretera">Clasificación DG-2018</label>
+              <select id="selClaseCarretera">
+                <option value="AUTOPISTA_1">Autopista 1ra Clase</option>
+                <option value="AUTOPISTA_2">Autopista 2da Clase</option>
+                <option value="CARRETERA_1">Carretera 1ra Clase</option>
+                <option value="CARRETERA_2" selected>Carretera 2da Clase</option>
+                <option value="CARRETERA_3">Carretera 3ra Clase</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="selOrografia">Orografía (DG-2018)</label>
+              <select id="selOrografia">
+                <option value="1">Tipo 1 (Plano)</option>
+                <option value="2" selected>Tipo 2 (Ondulado)</option>
+                <option value="3">Tipo 3 (Accidentado)</option>
+                <option value="4">Tipo 4 (Escarpado)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div id="grpUrbano" style="display:none;">
+          <div class="form-group">
+            <label for="selViaUrbana">Tipo de Vía Urbana (CE.010)</label>
+            <select id="selViaUrbana">
+              <option value="LOCAL">Vía Local</option>
+              <option value="COLECTORA" selected>Vía Colectora</option>
+              <option value="ARTERIAL">Vía Arterial</option>
+              <option value="EXPRESA">Vía Expresa</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="inpPrecip">Precipitación (mm/año)</label>
+            <input id="inpPrecip" type="number" min="0" step="50" value="600" />
+          </div>
+          <div class="form-group" id="grpEtapas">
+            <label for="selEtapas">Etapas de Diseño (MTC)</label>
+            <select id="selEtapas">
+              <option value="1" selected>1 Etapa (20 años)</option>
+              <option value="2">2 Etapas (10 + 10 años)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Materiales específicos por variante -->
+        <div id="grpMatFlexible">
+          <div class="form-group">
+            <label for="selRodadura">Capa Superficial (Cuadro 12.13)</label>
+            <select id="selRodadura">
+              <option value="CAC" selected>Carpeta Asfáltica en Caliente (a1=0.170/cm)</option>
+              <option value="CAF">Carpeta Asfáltica en Frío (a1=0.125/cm)</option>
+              <option value="MICRO">Micropavimento 25 mm (a1=0.130/cm)</option>
+              <option value="TSB">Tratamiento Superficial Bicapa (a1=0*)</option>
+              <option value="LECHADA">Lechada Asfáltica 12 mm (a1=0*)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="selBaseFlex">Base Granular</label>
+            <select id="selBaseFlex">
+              <option value="BG_CBR80" selected>Base Granular CBR >= 80% (a2=0.052/cm)</option>
+              <option value="BG_CBR100">Base Granular CBR >= 100% (a2=0.054/cm)</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="grpMatSemi" style="display:none;">
+          <div class="form-group">
+            <label for="selBaseSemi">Base Tratada / Estabilizada (Cuadro 13.1)</label>
+            <select id="selBaseSemi">
+              <option value="BTC" selected>Base Tratada con Cemento (a2=0.070/cm)</option>
+              <option value="BTA">Base Tratada con Asfalto (a2=0.115/cm)</option>
+              <option value="BTCAL">Base Tratada con Cal (a2=0.080/cm)</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="grpMatAdoq" style="display:none;">
+          <div class="form-group">
+            <label for="selBaseAdoq">Base bajo Adoquines (MTC 13.4)</label>
+            <select id="selBaseAdoq">
+              <option value="BG_CBR80" selected>Base Granular CBR >= 80% (mín. 100 mm)</option>
+              <option value="BTA">Base Tratada con Asfalto (mín. 90 mm)</option>
+              <option value="BTC">Base Tratada con Cemento (mín. 100 mm)</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="grpSubbase">
+          <div class="form-group">
+            <label for="selSubbase">Subbase Granular</label>
+            <select id="selSubbase">
+              <option value="SBG_CBR40" selected>Subbase Granular CBR >= 40% (a3=0.047/cm)</option>
+              <option value="SBG_CBR60">Subbase Granular CBR >= 60% (a3=0.050/cm)</option>
+              <option value="NINGUNA">Sin Subbase</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="grpMatRigido" style="display:none;">
+          <div class="form-row">
+            <div class="form-group">
+              <label for="selBermaRig">Tipo de Berma (Cuadro 14.10)</label>
+              <select id="selBermaRig">
+                <option value="GRANULAR_ASFALTICA" selected>Granular / Asfáltica</option>
+                <option value="CONCRETO">Concreto Hidráulico</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="selPasadores">Pasadores (Dowels)</label>
+              <select id="selPasadores">
+                <option value="AUTO" selected>Automático (>4M obligatorio)</option>
+                <option value="SI">Sí (Con pasadores)</option>
+                <option value="NO">No (Trabazón agregados)</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="inpSubbaseRig">Espesor Subbase (cm)</label>
+              <input id="inpSubbaseRig" type="number" min="15" max="40" step="5" value="15" />
+            </div>
+            <div class="form-group">
+              <label for="inpAltitud">Altitud (msnm)</label>
+              <input id="inpAltitud" type="number" min="0" max="5000" step="100" value="1500" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Drenaje -->
+        <div class="checkbox-row">
+          <input id="chkDrenajeCat" type="checkbox" checked />
+          <label for="chkDrenajeCat" style="margin:0;cursor:pointer;">Usar drenaje = 1.00 (criterio catálogos MTC)</label>
+        </div>
+        <div id="grpDrenajeTabla" class="form-row" style="display:none;">
+          <div class="form-group">
+            <label for="selCalidadDren">Calidad Drenaje</label>
+            <select id="selCalidadDren">
+              <option value="Excelente">Excelente (2 h)</option>
+              <option value="Bueno" selected>Bueno (1 día)</option>
+              <option value="Regular">Regular (1 sem.)</option>
+              <option value="Insuficiente">Insuficiente (1 mes)</option>
+              <option value="Muy Insuficiente">Muy Insuficiente</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="selTiempoSat">% Tiempo Saturación</label>
+            <select id="selTiempoSat">
+              <option value="<1%">&lt; 1%</option>
+              <option value="1%-5%">1% - 5%</option>
+              <option value="5%-25%" selected>5% - 25%</option>
+              <option value=">25%">&gt; 25%</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Overrides Auditados -->
+        <details class="overrides-box">
+          <summary>Overrides de Laboratorio / Proyectista (Auditados)</summary>
+          <p style="font-size:0.76rem;color:#78350f;margin:6px 0 0;">
+            Deja en blanco para usar el valor normativo automático. Cualquier valor aquí ingresado quedará registrado en la Memoria de Cálculo y el Excel.
+          </p>
+          <div class="overrides-grid">
+            <div class="form-group"><label for="ovMR">MR (psi)</label><input id="ovMR" type="number" step="100" placeholder="Auto TRRL" /></div>
+            <div class="form-group"><label for="ovZR">ZR</label><input id="ovZR" type="number" step="0.01" placeholder="Auto norma" /></div>
+            <div class="form-group"><label for="ovS0">So</label><input id="ovS0" type="number" step="0.01" placeholder="0.45 / 0.35" /></div>
+            <div class="form-group"><label for="ovM2">m2 / Cd</label><input id="ovM2" type="number" step="0.05" placeholder="Auto drenaje" /></div>
+            <div class="form-group"><label for="ovMrRig">Mr Rígido (MPa)</label><input id="ovMrRig" type="number" step="0.1" placeholder="Auto Cuadro 14.7" /></div>
+            <div class="form-group"><label for="ovKRig">Kc Rígido (MPa/m)</label><input id="ovKRig" type="number" step="1" placeholder="Auto PCA/Kc" /></div>
+          </div>
+          <div class="form-group" style="margin-top:6px;">
+            <label for="ovJust">Justificación técnica del override</label>
+            <input id="ovJust" type="text" placeholder="Ej. Ensayo triaxial MTC E 128 / viga ASTM C-78" />
+          </div>
+          <button type="button" id="btnLimpiarOv" class="btn btn-secondary" style="width:100%;justify-content:center;padding:6px;">Restaurar valores normativos</button>
+        </details>
+      </div>
+    </aside>
+
+    <!-- PANEL DERECHO: RESULTADOS, PERFIL SVG, CITAS Y MEMORIA -->
+    <section class="results-pane">
+      <div class="print-header">
+        <h1 id="printTitle">Memoria de Cálculo — Diseño Estructural de Pavimento</h1>
+        <p id="printMeta"></p>
+      </div>
+
+      <div id="kpiGrid" class="kpi-grid"></div>
+      <div id="alertsBox"></div>
+
+      <div class="section-grid">
+        <div class="card">
+          <h2>Sección Estructural del Pavimento</h2>
+          <div id="svgProfile" class="svg-wrap"></div>
+          <div id="extraDetailBox" style="margin-top:12px;"></div>
+        </div>
+
+        <div class="card">
+          <h2>Espesores por Capa y Verificación de Mínimos</h2>
+          <div id="layersTableBox"></div>
+          <h2 style="margin-top:16px;">Geometría Referencial (DG-2018 / CE.010)</h2>
+          <div id="geoTableBox"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>
+          <span>Trazabilidad Normativa Completa (Cero Suposiciones)</span>
+          <span id="badgeOverrides" class="badge badge-norm">0 overrides</span>
+        </h2>
+        <div id="auditTableBox" style="overflow-x:auto;"></div>
+      </div>
+    </section>
+  </main>
+
+  <script src="engine/normativa_data.js"></script>
+  <script src="engine/pavement_engine.js"></script>
+  <script src="engine/xlsx_exporter.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
